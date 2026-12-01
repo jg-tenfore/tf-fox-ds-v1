@@ -99,7 +99,7 @@ export const BayDone: Story = {
 
 /* 4 · Profile › Wallet › Punch card */
 
-/** Punches left, a QR and a code to use at the register, and the punch history. */
+/** Punches left, a barcode and a code to use at the register, and the punch history. */
 export const ProfileRange: Story = {
     name: "4a · Profile · range bucket card",
     render: () => <PunchCardProfile initialCard="range" />,
