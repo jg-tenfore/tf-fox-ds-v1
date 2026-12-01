@@ -51,7 +51,7 @@ function Nov30Summary() {
                             nothing is punched when you book.
                         </>,
                         "The booking summary keeps the green fee, adds “Or 1 punch from your card, at check-in”, and shows $0.00 due today.",
-                        "The confirmation reminds the golfer to show the punch card's QR at the pro shop.",
+                        "The confirmation reminds the golfer to show the punch card's barcode at the pro shop.",
                     ]}
                 />
                 <Links
@@ -91,12 +91,12 @@ function Nov30Summary() {
                     items={[
                         <>
                             <B>Wallet › Punch cards</B> has a page for each card: punches left as a number and as dots (used, held by an upcoming booking,
-                            left), <B>Use at the register</B> with a QR code, a UPC barcode and the same 12 digits to key in, and <B>Punch history</B>: each
-                            punch bought, used, held or returned, where, the order or register, and the balance after.
+                            left), <B>Use at the register</B> with a UPC barcode and the same 12 digits to key in, and <B>Punch history</B>: each punch bought,
+                            used, held or returned, where, the order or register, and the balance after.
                         </>,
                         <>
-                            <B>Receipts</B> carry the same: the order-complete screen shows the punch used, the balance and the QR and code for pickup, and the
-                            tee time confirmation shows the QR and code for check-in.
+                            <B>Receipts</B> carry the same: the order-complete screen shows the punch used, the balance and the barcode and code for pickup, and
+                            the tee time confirmation shows the barcode and code for check-in.
                         </>,
                     ]}
                 />
@@ -118,7 +118,8 @@ function Nov30Summary() {
                         "Out of punches on an activity: the golfer pays by card for the booking, with a link to buy more punches.",
                         "Cancel a bay booked with a punch at least 24 hours before the start and the punch comes back. Later than that, or a no-show, uses it. This shows at booking and on the confirmation.",
                         "Simulator bays: one punch covers one reservation, any length.",
-                        'The register code is fixed per card, not one-time: "49" + the card number padded to 9 digits + the UPC check digit, shown as a QR, a UPC-A barcode and 12 digits in fours (card 4821 → 4900 0004 8216). It\'s the same formula as Crane.',
+                        "No QR codes (Dec 1): wherever a code is shown, it's the UPC barcode and the 12 digits only.",
+                        'The register code is fixed per card, not one-time: "49" + the card number padded to 9 digits + the UPC check digit, shown as a UPC-A barcode and 12 digits in fours (card 4821 → 4900 0004 8216). It\'s the same formula as Crane.',
                         "Members can always pay instead of using a punch. Whenever something in the order or reservation qualifies for a punch card they have, checkout shows what's left and lets them choose; paying keeps the punches.",
                     ]}
                 />

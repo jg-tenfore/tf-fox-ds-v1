@@ -22,7 +22,6 @@ import { course, rates } from "@/components/booking/sagamore-data";
 import { FeaturedIcon } from "@/components/foundations/featured-icon/featured-icon";
 import { SagamoreLogo } from "@/components/foundations/sagamore/sagamore-logo";
 import { UpcBarcode, toUpc } from "@/components/gift-cards/upc-barcode";
-import { QRCode } from "@/components/shared-assets/qr-code";
 import { cx } from "@/utils/cx";
 import { CartHeader, INITIAL_LINES, priceOf } from "../explorations/cart-shared";
 import { FLOGOLF_CLUB, SiteFooter, clubBrandStyle } from "../explorations/tenfore-chrome";
@@ -126,28 +125,27 @@ const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[
 
 /**
  * A card's register code, the same on Fox and Crane: "49" + the card number padded to 9
- * digits + the UPC-A check digit. 12 digits, shown in fours. The QR holds the same digits,
- * and the barcode is the same number as UPC-A.
+ * digits + the UPC-A check digit. 12 digits, shown in fours, and as a UPC-A barcode.
  */
 export const registerCode = (cardNo: string) => toUpc(`49${cardNo.replace(/\D/g, "").padStart(9, "0")}`);
 const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
 
 /**
- * What the golfer shows at the register: a QR code, a UPC-A barcode, and the same 12 digits
- * to key in. Fixed per card (decided Nov 30), so it works printed or as a screenshot.
+ * What the golfer shows at the register: a UPC-A barcode and the same 12 digits to key in
+ * (barcode only, no QR, Dec 1). Fixed per card (decided Nov 30), so it works printed or as
+ * a screenshot.
  */
 export const RegisterCode = ({ title, note, cardNo }: { title: string; note: string; cardNo: string }) => {
     const code = registerCode(cardNo);
     return (
         <div className="flex flex-col items-center gap-5 rounded-xl bg-primary px-5 py-6 text-center ring-1 ring-secondary ring-inset sm:flex-row sm:items-center sm:gap-6 sm:text-left">
-            <div className="shrink-0 rounded-xl bg-white ring-1 ring-secondary ring-inset">
-                <QRCode value={code} size="lg" />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
+            <div className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
                 <p className="text-md font-semibold text-primary">{title}</p>
                 <p className="text-sm text-tertiary">{note}</p>
-                <div className="mt-2 rounded-lg bg-white px-3 py-2 ring-1 ring-secondary ring-inset">
-                    <UpcBarcode value={code} className="h-14 w-[160px]" />
+            </div>
+            <div className="flex shrink-0 flex-col items-center gap-2">
+                <div className="rounded-lg bg-white px-4 py-3 ring-1 ring-secondary ring-inset">
+                    <UpcBarcode value={code} className="h-16 w-[200px]" />
                 </div>
                 <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Or key in this code</p>
                 <p className="font-mono text-display-xs font-semibold tracking-wider text-primary tabular-nums">{inFours(code)}</p>
@@ -158,7 +156,8 @@ export const RegisterCode = ({ title, note, cardNo }: { title: string; note: str
 
 /**
  * Punch dots (Nov 30 restyle, shared with Crane): used = solid brand circle with a white
- * check, held = brand ring (an upcoming booking has it), left = plain grey circle.
+ * check, held = brand ring (an upcoming booking has it), left = white circle with a grey outline
+ * (Dec 1: was a flat grey fill, too faint).
  */
 export const PunchDots = ({ total, used, held = 0 }: { total: number; used: number; held?: number }) => {
     const left = total - used - held;
@@ -175,7 +174,7 @@ export const PunchDots = ({ total, used, held = 0 }: { total: number; used: numb
                                 "flex size-10 items-center justify-center rounded-full",
                                 state === "used" && "bg-brand-solid text-white",
                                 state === "held" && "bg-primary ring-2 ring-brand ring-inset",
-                                state === "left" && "bg-tertiary",
+                                state === "left" && "bg-primary ring-2 ring-fg-quaternary ring-inset",
                             )}
                         >
                             {state === "used" && (
@@ -645,7 +644,7 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
                                 <div className="flex items-start gap-2.5 rounded-xl bg-secondary px-4 py-3">
                                     <InfoCircle className="mt-0.5 size-4 shrink-0 text-fg-quaternary" aria-hidden="true" />
                                     <p className="text-sm text-tertiary">
-                                        Nothing is punched when you book. When you check in at the pro shop, show the card's QR code and they'll punch this
+                                        Nothing is punched when you book. When you check in at the pro shop, show the card's barcode and they'll punch this
                                         round instead of charging the green fee.
                                     </p>
                                 </div>
