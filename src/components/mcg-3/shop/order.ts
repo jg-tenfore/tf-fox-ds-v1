@@ -39,6 +39,9 @@ export interface ShopOrder {
     subtotal: number;
     /** Multi-session clinic discount taken off the subtotal, before tax. */
     discount?: number;
+    /** What punch cards paid for, and how many punches (Dec 2 punch redeem). */
+    punchCredit?: number;
+    punches?: number;
     tax: number;
     total: number;
 }

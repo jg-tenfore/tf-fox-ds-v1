@@ -12,8 +12,7 @@
  * falls back to a sane default when no provider is present. That keeps a component
  * usable in a story *and* in the app without branching.
  */
-
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { type MultiBuyDiscount, cartMultiBuySavings } from "./registration-rules";
 
 // v2: the sample golfer is invented (Morgan Hale), so older sessions holding a real name start clean.
@@ -49,9 +48,11 @@ export interface CartLine {
      * toward it together; the saving comes off `cartTotal`.
      */
     multiBuy?: MultiBuyDiscount & { groupId: string; groupName: string };
+    /** What a punch card sees this line as (Dec 2 punch redeem). Lines without it are paid by card. */
+    punch?: { productId: string; kind: "activity" | "clinic" | "product"; minutes?: number };
 }
 
-export type ActivityKind = "tee-time" | "lesson" | "clinic" | "event" | "purchase" | "package" | "dining";
+export type ActivityKind = "tee-time" | "lesson" | "clinic" | "event" | "purchase" | "package" | "dining" | "bay";
 
 export interface ActivityItem {
     id: string;
@@ -70,6 +71,27 @@ export interface ActivityItem {
      * can offer "Leave a review" — the same link the post-lesson email sends.
      */
     review?: { coachId: string; serviceId: string };
+    /** Where the row's "Manage" button goes, e.g. a bay booking's page. */
+    href?: string;
+}
+
+/**
+ * One change to a punch card line (Dec 2 punch redeem). Negative = punches taken or held,
+ * positive = returned. The wallet adds these to the card's starting balance.
+ */
+export interface PunchEvent {
+    id: string;
+    cardId: string;
+    lineId: string;
+    change: number;
+    kind: "used" | "held" | "returned";
+    /** "Dec 8" */
+    date: string;
+    what: string;
+    where: string;
+    ref?: string;
+    /** The booking a held punch belongs to, so a cancel can return it. */
+    bookingId?: string;
 }
 
 export interface LessonCredit {
@@ -98,6 +120,8 @@ export interface SessionState {
      * on the account page that happens to set it.
      */
     isResident: boolean;
+    /** Punch card changes made in this session, newest first. */
+    punchEvents: PunchEvent[];
 }
 
 export const DEMO_USER: SessionUser = {
@@ -116,6 +140,7 @@ const EMPTY: SessionState = {
     courseSlug: "falls-road",
     saved: [],
     isResident: false,
+    punchEvents: [],
 };
 
 /* ------------------------------------------------------------------ */
@@ -139,6 +164,8 @@ export interface SessionApi extends SessionState {
     /** Turn the cart into activity and empty it — the end of any checkout. */
     checkout: (items?: ActivityItem[]) => void;
     addActivity: (item: ActivityItem) => void;
+    updateActivity: (id: string, patch: Partial<ActivityItem>) => void;
+    addPunchEvents: (events: PunchEvent[]) => void;
 
     addCredits: (credit: LessonCredit) => void;
     spendCredit: (coachId: string, value: number) => void;
@@ -214,12 +241,15 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
                     }
                     return { ...s, cart: [...s.cart, { ...line, qty: line.qty ?? 1 }] };
                 }),
-            setQty: (id, qty) => update((s) => ({ ...s, cart: qty <= 0 ? s.cart.filter((l) => l.id !== id) : s.cart.map((l) => (l.id === id ? { ...l, qty } : l)) })),
+            setQty: (id, qty) =>
+                update((s) => ({ ...s, cart: qty <= 0 ? s.cart.filter((l) => l.id !== id) : s.cart.map((l) => (l.id === id ? { ...l, qty } : l)) })),
             removeFromCart: (id) => update((s) => ({ ...s, cart: s.cart.filter((l) => l.id !== id) })),
             clearCart: () => update((s) => ({ ...s, cart: [] })),
 
             checkout: (items) => update((s) => ({ ...s, cart: [], activity: [...(items ?? []), ...s.activity] })),
             addActivity: (item) => update((s) => ({ ...s, activity: [item, ...s.activity] })),
+            updateActivity: (id, patch) => update((s) => ({ ...s, activity: s.activity.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
+            addPunchEvents: (events) => update((s) => ({ ...s, punchEvents: [...events, ...s.punchEvents] })),
 
             addCredits: (credit) => update((s) => ({ ...s, credits: [credit, ...s.credits] })),
             spendCredit: (coachId, value) =>
@@ -262,6 +292,8 @@ export const useSession = (): SessionApi => {
         clearCart: noop,
         checkout: noop,
         addActivity: noop,
+        updateActivity: noop,
+        addPunchEvents: noop,
         addCredits: noop,
         spendCredit: noop,
         setCourse: noop,

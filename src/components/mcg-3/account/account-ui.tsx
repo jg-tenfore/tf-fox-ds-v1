@@ -23,6 +23,7 @@ import {
     GraduationHat01,
     InfoCircle,
     LogIn01,
+    Monitor01,
     ShoppingBag03,
     Ticket02,
     Trophy01,
@@ -94,6 +95,7 @@ export const KIND: Record<ActivityKind, KindMeta> = {
     purchase: { label: "Purchase", icon: ShoppingBag03, tile: "bg-utility-pink-50", mark: "text-utility-pink-700" },
     package: { label: "Package", icon: Ticket02, tile: "bg-utility-indigo-50", mark: "text-utility-indigo-700" },
     dining: { label: "Dining", icon: CalendarCheck01, tile: "bg-secondary_subtle", mark: "text-fg-secondary" },
+    bay: { label: "Bay", icon: Monitor01, tile: "bg-utility-brand-50", mark: "text-utility-brand-700" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -390,6 +392,11 @@ export const ActivityRow = ({ item, showStatus = true }: { item: ActivityItem; s
             </div>
             {item.amount !== undefined && (
                 <span className="hidden shrink-0 text-sm font-semibold text-primary tabular-nums sm:block">{money(item.amount)}</span>
+            )}
+            {item.href && item.status === "Upcoming" && (
+                <Button size="sm" color="secondary" href={item.href} className="shrink-0">
+                    Manage
+                </Button>
             )}
             {item.review && item.status === "Completed" && (
                 <Button

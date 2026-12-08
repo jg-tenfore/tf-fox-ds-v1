@@ -2,8 +2,10 @@ import { type ReactNode, useState } from "react";
 import {
     ArrowLeft,
     Calendar,
+    Check,
     CheckCircle,
     Clock,
+    Copy01,
     CreditCard01,
     Flag01,
     InfoCircle,
@@ -133,22 +135,35 @@ export const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
 /**
  * What the golfer shows at the register: a UPC-A barcode and the same 12 digits to key in
  * (barcode only, no QR, Dec 1). Fixed per card (decided Nov 30), so it works printed or as
- * a screenshot.
+ * a screenshot. Stacked and centered, never side by side (Justin, Dec 8, same as Crane):
+ * the barcode, a divider, "<card> code", the digits in fours, a one-line caption, Copy.
  */
-export const RegisterCode = ({ title, note, cardNo }: { title: string; note: string; cardNo: string }) => {
+export const RegisterCode = ({ cardName, cardNo, caption }: { cardName: string; cardNo: string; caption: string }) => {
     const code = registerCode(cardNo);
+    const [copied, setCopied] = useState(false);
     return (
-        <div className="flex flex-col items-center gap-5 rounded-xl bg-primary px-5 py-6 text-center ring-1 ring-secondary ring-inset sm:flex-row sm:items-center sm:gap-6 sm:text-left">
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
-                <p className="text-md font-semibold text-primary">{title}</p>
-                <p className="text-sm text-tertiary">{note}</p>
+        <div className="flex flex-col items-center rounded-xl bg-primary px-5 pt-5 pb-4 text-center ring-1 ring-secondary ring-inset">
+            <div className="rounded-lg bg-white px-4 py-3 ring-1 ring-secondary ring-inset">
+                <UpcBarcode value={code} className="h-16 w-[220px] max-w-full" />
             </div>
-            <div className="flex shrink-0 flex-col items-center gap-2">
-                <div className="rounded-lg bg-white px-4 py-3 ring-1 ring-secondary ring-inset">
-                    <UpcBarcode value={code} className="h-16 w-[200px]" />
-                </div>
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Or key in this code</p>
-                <p className="font-mono text-display-xs font-semibold tracking-wider text-primary tabular-nums">{inFours(code)}</p>
+            <div className="mt-4 flex w-full flex-col items-center border-t border-secondary pt-4">
+                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{cardName} code</p>
+                <p className="mt-1 font-mono text-display-xs font-semibold tracking-wider whitespace-nowrap text-primary tabular-nums">{inFours(code)}</p>
+                <p className="mt-1 text-sm text-tertiary">{caption}</p>
+                <Button
+                    size="sm"
+                    color="secondary"
+                    iconLeading={copied ? Check : Copy01}
+                    className="mt-3"
+                    aria-label={copied ? "Code copied" : `Copy code ${inFours(code)}`}
+                    onClick={() => {
+                        void navigator.clipboard?.writeText(code).catch(() => {});
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 1600);
+                    }}
+                >
+                    {copied ? "Copied" : "Copy"}
+                </Button>
             </div>
         </div>
     );
@@ -344,9 +359,9 @@ export const ShopPunchCheckout = ({
                     )}
                     <div className="mt-6 text-left">
                         <RegisterCode
+                            cardName={punchCard.name}
                             cardNo="4821"
-                            title="Pick up at the Pro Shop"
-                            note={`Show this at the ${course.shortName} counter to collect your order (#SG-100533).`}
+                            caption={`Show this at the ${course.shortName} counter to collect your order (#SG-100533).`}
                         />
                     </div>
                     <Button color="link-color" size="md" iconLeading={Receipt} className="mt-5">
@@ -579,9 +594,9 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
                                 </div>
                             </div>
                             <RegisterCode
+                                cardName={punchCard.name}
                                 cardNo="5530"
-                                title="Check in with your punch card"
-                                note="Show this at the pro shop when you arrive. They'll punch this round instead of charging the green fee."
+                                caption="Show this at the pro shop when you arrive. They'll punch this round instead of charging the green fee."
                             />
                         </div>
                     )}
@@ -1094,7 +1109,7 @@ export const PunchCardProfile = ({ initialCard = "range" }: { initialCard?: stri
 
                 <Panel title="Use at the register">
                     <div className="py-5">
-                        <RegisterCode cardNo={card.cardNo} title="Scan or key in at the register" note={card.use} />
+                        <RegisterCode cardName={card.name} cardNo={card.cardNo} caption={card.use} />
                     </div>
                 </Panel>
 
