@@ -39,23 +39,23 @@ import { Panel } from "../profile/profile-ui";
  *    reservation), so a member can't hold more bookings than they have punches.
  */
 
-const BUYER = { name: "Morgan Hale", first: "Morgan", email: "morgan.hale@example.com" };
-const money = (n: number) => `$${n.toFixed(2)}`;
-const punches = (n: number) => `${n} ${n === 1 ? "punch" : "punches"}`;
+export const BUYER = { name: "Morgan Hale", first: "Morgan", email: "morgan.hale@example.com" };
+export const money = (n: number) => `$${n.toFixed(2)}`;
+export const punches = (n: number) => `${n} ${n === 1 ? "punch" : "punches"}`;
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                         */
 /* ------------------------------------------------------------------ */
 
 /** The wallet's punch card tile: orange ticket icon. */
-const PunchIcon = ({ size = "md" }: { size?: "sm" | "md" }) => (
+export const PunchIcon = ({ size = "md" }: { size?: "sm" | "md" }) => (
     <span className={cx("flex shrink-0 items-center justify-center rounded-lg bg-utility-orange-50", size === "sm" ? "size-9" : "size-11")}>
         <Ticket02 className={cx("text-utility-orange-700", size === "sm" ? "size-4" : "size-5")} aria-hidden="true" />
     </span>
 );
 
 /** "6 of 10 left" with the wallet's progress bar. */
-const PunchCount = ({ left, total }: { left: number; total: number }) => (
+export const PunchCount = ({ left, total }: { left: number; total: number }) => (
     <div className="flex flex-col gap-1.5">
         <span className="text-sm text-tertiary tabular-nums">
             {left} of {total} left
@@ -66,7 +66,7 @@ const PunchCount = ({ left, total }: { left: number; total: number }) => (
     </div>
 );
 
-const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; tone?: "credit"; strong?: boolean }) => (
+export const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; tone?: "credit"; strong?: boolean }) => (
     <div className={cx("flex justify-between gap-4", strong && "mt-1 items-baseline border-t border-secondary pt-3")}>
         <span className={strong ? "text-lg font-semibold text-primary" : "text-secondary"}>{label}</span>
         <span
@@ -82,7 +82,7 @@ const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; 
     </div>
 );
 
-const Card = ({ children, className }: { children: ReactNode; className?: string }) => (
+export const Card = ({ children, className }: { children: ReactNode; className?: string }) => (
     <section className={cx("rounded-2xl bg-primary ring-1 ring-secondary ring-inset", className)}>{children}</section>
 );
 
@@ -102,7 +102,7 @@ const SavedCard = ({ selected = true }: { selected?: boolean }) => (
 );
 
 /** Centered done card shared by the three flows. */
-const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[]; children?: ReactNode }) => (
+export const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[]; children?: ReactNode }) => (
     <main className="flex-1 px-6 pt-10 pb-20">
         <div className="mx-auto max-w-xl rounded-2xl bg-primary px-7 py-8 text-center shadow-sm ring-1 ring-secondary ring-inset">
             <div className="flex justify-center">
@@ -128,7 +128,7 @@ const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[
  * digits + the UPC-A check digit. 12 digits, shown in fours, and as a UPC-A barcode.
  */
 export const registerCode = (cardNo: string) => toUpc(`49${cardNo.replace(/\D/g, "").padStart(9, "0")}`);
-const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
+export const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
 
 /**
  * What the golfer shows at the register: a UPC-A barcode and the same 12 digits to key in
@@ -539,14 +539,14 @@ const SagamoreHeader = () => (
     </header>
 );
 
-const Fact = ({ label, value }: { label: string; value: string }) => (
+export const Fact = ({ label, value }: { label: string; value: string }) => (
     <div className="flex flex-1 flex-col gap-1 px-5 py-4">
         <span className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</span>
         <span className="text-sm text-secondary">{value}</span>
     </div>
 );
 
-const Detail = ({ icon: Icon, children }: { icon: typeof Calendar; children: string }) => (
+export const Detail = ({ icon: Icon, children }: { icon: typeof Calendar; children: string }) => (
     <span className="flex items-center gap-1.5 text-xs text-secondary">
         <Icon className="size-3.5 shrink-0 text-fg-quaternary" aria-hidden="true" />
         {children}
@@ -705,9 +705,9 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
 /* 3 · Simulator bay: punch on reservation                             */
 /* ------------------------------------------------------------------ */
 
-const FLO_GREEN = FLOGOLF_CLUB.navColor ?? "#143620";
+export const FLO_GREEN = FLOGOLF_CLUB.navColor ?? "#143620";
 
-const FloHeader = () => (
+export const FloHeader = () => (
     <header className="relative flex flex-col items-center gap-2 bg-primary-solid px-6 py-6 text-center">
         <span className="absolute top-1/2 left-6 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20">
             <ArrowLeft className="size-5" aria-hidden="true" />

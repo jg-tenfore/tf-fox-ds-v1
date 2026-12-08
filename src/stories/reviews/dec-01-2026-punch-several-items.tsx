@@ -220,7 +220,7 @@ const SumRow = ({ label, value, tone, strong }: { label: ReactNode; value: strin
 );
 
 /** Small dots for one card item: used before (solid), this order (brand ring), left (grey outline). */
-const MiniDots = ({ item, pending }: { item: PunchItem; pending: number }) => (
+export const MiniDots = ({ item, pending }: { item: { total: number; used: number }; pending: number }) => (
     <div className="flex flex-wrap gap-1" aria-hidden="true">
         {Array.from({ length: item.total }).map((_, i) => (
             <span
@@ -257,7 +257,7 @@ const Thumb = ({ line }: { line: CartLine }) => (
     </div>
 );
 
-const Stepper = ({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) => {
+export const Stepper = ({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) => {
     const btn =
         "flex size-7 cursor-pointer items-center justify-center rounded-full bg-primary text-fg-secondary ring-1 ring-primary ring-inset transition duration-100 ease-linear hover:bg-primary_hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
     return (
@@ -454,7 +454,7 @@ const ProShopOnly = ({ row, rows }: { row: Row; rows: Row[] }) => (
     </div>
 );
 
-const SavedCard = ({ note }: { note: string }) => (
+export const SavedCard = ({ note }: { note: string }) => (
     <div className="flex items-start gap-3 rounded-xl bg-secondary px-4 py-3">
         <span className="mt-0.5">
             <RadioButtonBase size="md" isSelected />
@@ -525,7 +525,7 @@ const PayWithPunchCard = ({ rows, setLine }: { rows: Row[]; setLine: (id: string
                 })}
             </ul>
             <div className="border-t border-secondary px-4 py-3 text-sm font-semibold text-primary">
-                {punches > 0 ? `${punchCount(punches)} cover ${money(credit)}` : "Not using this card"}
+                {punches > 0 ? `${punchCount(punches)} ${punches === 1 ? "covers" : "cover"} ${money(credit)}` : "Not using this card"}
             </div>
         </div>
     );
