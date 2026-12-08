@@ -6,6 +6,7 @@
  * applied to it, and the cart lines a card can pay for.
  */
 import { type CardLine, GOLF_RANGE, type Item, type PunchCardData, SIM_CARD } from "@/stories/reviews/dec-02-2026-punch-redeem";
+import { FLOGOLF_CLUB, cancelWindowHours } from "@/stories/explorations/tenfore-chrome";
 import type { PunchEntry } from "@/stories/reviews/nov-30-2026-punch-checkout";
 import { type CartLine, type PunchEvent, newId, useSession } from "../session";
 
@@ -14,6 +15,9 @@ export const SCENARIO_CARDS: PunchCardData[] = [SIM_CARD, GOLF_RANGE];
 
 /** Where the bays are. The scenario's venue, kept as is so it matches Crane. */
 export const BAY_VENUE = "FloGolf Lounge";
+
+/** The venue's cancellation window in hours, a course setting (24 when unset). Copy reads it from here. */
+export const BAY_CANCEL_WINDOW_HOURS = cancelWindowHours(FLOGOLF_CLUB);
 
 /** Each card's history before this session, newest first. Balances match the cards' `used`. */
 const STARTING_HISTORY: Record<string, PunchEntry[]> = {

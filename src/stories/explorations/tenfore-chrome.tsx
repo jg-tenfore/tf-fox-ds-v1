@@ -28,7 +28,15 @@ export interface Club {
     Logo: React.ComponentType<{ className?: string }>;
     /** Brand nav background. Omit to use the default black (bg-primary-solid). */
     navColor?: string;
+    /**
+     * The course's cancellation window, in hours (a course setting in Buck). Cancel before it and
+     * punches come back; later, or a no-show, uses them. Unset = 24. Copy always reads it from here.
+     */
+    cancelWindowHours?: number;
 }
+
+/** The course's cancellation window in hours: its own setting, or 24 when unset. */
+export const cancelWindowHours = (club: Club) => club.cancelWindowHours ?? 24;
 
 export const SAGAMORE_CLUB: Club = {
     name: course.name,

@@ -59,6 +59,12 @@ export const ActivityBookingPayInstead: Story = {
     render: () => <BookingScreen minutes={90} payInstead />,
 };
 
+/** The course sets the cancellation window (here 48 hours), and the copy follows it. Same example as Crane. */
+export const ActivityBookingCancelWindow: Story = {
+    name: "b3 · Activity booking · course sets the cancel window",
+    render: () => <BookingScreen minutes={90} cancelWindowHours={48} />,
+};
+
 /* c, d · Clinic and product checkout */
 
 /** A clinic sign-up: 1 punch off the Golf & Range Card's Short Game Clinic line. */

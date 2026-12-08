@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { course } from "@/components/booking/sagamore-data";
 import { cx } from "@/utils/cx";
 import { CartHeader } from "../explorations/cart-shared";
-import { FLOGOLF_CLUB, SiteFooter } from "../explorations/tenfore-chrome";
+import { FLOGOLF_CLUB, SiteFooter, cancelWindowHours as courseCancelWindow } from "../explorations/tenfore-chrome";
 import { ProfileShell } from "../profile/profile-shell";
 import { Panel } from "../profile/profile-ui";
 import { MiniDots, SavedCard, Stepper } from "./dec-01-2026-punch-several-items";
@@ -538,6 +538,8 @@ interface ActivityBookingProps {
     /** `course-punch-card-items`; off = no punch UI at all. */
     flagOn?: boolean;
     venue?: string;
+    /** The course's cancellation window in hours (a course setting). Defaults to FloGolf's. */
+    cancelWindowHours?: number;
     /** Reserve was pressed, with the punch card row and what's due. */
     onReserve?: (row: Redeemed, due: number) => void;
 }
@@ -551,6 +553,7 @@ export const ActivityBookingBody = ({
     payInstead = false,
     flagOn = true,
     venue = FLOGOLF_CLUB.name,
+    cancelWindowHours = courseCancelWindow(FLOGOLF_CLUB),
     onReserve,
 }: ActivityBookingProps) => {
     const item = useMemo(() => bayItem(minutes, bay, start), [minutes, bay, start]);
@@ -597,7 +600,7 @@ export const ActivityBookingBody = ({
                                 {punches(r.punches)} held for this booking. {r.punches === 1 ? "It's" : "They're"} used when you check in.
                             </p>
                             <p className="mt-1 text-sm text-tertiary">
-                                Cancel at least 24 hours ahead and {r.punches === 1 ? "your punch comes" : "your punches come"} back.
+                                Cancel at least {cancelWindowHours} hours ahead and {r.punches === 1 ? "your punch comes" : "your punches come"} back.
                             </p>
                         </div>
                     </Card>

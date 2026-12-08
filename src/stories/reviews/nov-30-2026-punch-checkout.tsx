@@ -26,7 +26,7 @@ import { SagamoreLogo } from "@/components/foundations/sagamore/sagamore-logo";
 import { UpcBarcode, toUpc } from "@/components/gift-cards/upc-barcode";
 import { cx } from "@/utils/cx";
 import { CartHeader, INITIAL_LINES, priceOf } from "../explorations/cart-shared";
-import { FLOGOLF_CLUB, SiteFooter } from "../explorations/tenfore-chrome";
+import { FLOGOLF_CLUB, SiteFooter, cancelWindowHours } from "../explorations/tenfore-chrome";
 import { ProfileShell } from "../profile/profile-shell";
 import { Panel } from "../profile/profile-ui";
 
@@ -784,8 +784,8 @@ export const BayPunch = ({
                     </div>
                     {usingPunch && (
                         <p className="mt-6 text-sm text-tertiary">
-                            Need to cancel? Do it at least 24 hours before {SESSION.time.split(" – ")[0]} on {SESSION.date} and the punch goes back on your
-                            membership. Later than that, or a no-show, uses the punch.
+                            {FLOGOLF_CLUB.name} lets you cancel up to {cancelWindowHours(FLOGOLF_CLUB)} hours ahead. Cancel by then and your punch comes back.
+                            Later, or a no-show, uses it.
                         </p>
                     )}
                 </DoneCard>
@@ -887,7 +887,7 @@ export const BayPunch = ({
                                     <p className="mt-1 text-sm text-tertiary">
                                         {outOfPunches
                                             ? `All ${punchCard.total} punches are used or held by upcoming bookings, so this bay can't go on your membership. You can pay for it by card, or buy more punches.`
-                                            : `This 1-hour bay uses 1 punch. It's held now and used when you check in, so you can only book as many hours as you have punches. After this one you'll have ${leftAfter} left. Cancel at least 24 hours ahead and your punch comes back. Later, or a no-show, uses it.`}
+                                            : `This 1-hour bay uses 1 punch. It's held now and used when you check in, so you can only book as many hours as you have punches. After this one you'll have ${leftAfter} left. ${FLOGOLF_CLUB.name} lets you cancel up to ${cancelWindowHours(FLOGOLF_CLUB)} hours ahead. Cancel by then and your punch comes back. Later, or a no-show, uses it.`}
                                     </p>
                                 </div>
                             </div>
@@ -949,7 +949,7 @@ export const BayPunch = ({
                             {usingPunch ? "Reserve with 1 punch" : `Reserve & pay ${money(SESSION.price)}`}
                         </Button>
                         <p className="text-center text-xs text-tertiary">
-                            {usingPunch ? "Cancel at least 24 hours ahead and your punch comes back. " : ""}Food and drinks are paid at the bay.
+                            {usingPunch ? `Cancel at least ${cancelWindowHours(FLOGOLF_CLUB)} hours ahead and your punch comes back. ` : ""}Food and drinks are paid at the bay.
                         </p>
                     </aside>
                 </div>
