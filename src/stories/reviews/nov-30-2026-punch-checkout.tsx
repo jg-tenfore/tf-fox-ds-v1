@@ -26,7 +26,7 @@ import { SagamoreLogo } from "@/components/foundations/sagamore/sagamore-logo";
 import { UpcBarcode, toUpc } from "@/components/gift-cards/upc-barcode";
 import { cx } from "@/utils/cx";
 import { CartHeader, INITIAL_LINES, priceOf } from "../explorations/cart-shared";
-import { FLOGOLF_CLUB, SiteFooter, clubBrandStyle } from "../explorations/tenfore-chrome";
+import { FLOGOLF_CLUB, SiteFooter } from "../explorations/tenfore-chrome";
 import { ProfileShell } from "../profile/profile-shell";
 import { Panel } from "../profile/profile-ui";
 
@@ -720,8 +720,6 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
 /* 3 · Simulator bay: punch on reservation                             */
 /* ------------------------------------------------------------------ */
 
-export const FLO_GREEN = FLOGOLF_CLUB.navColor ?? "#143620";
-
 export const FloHeader = () => (
     <header className="relative flex flex-col items-center gap-2 bg-primary-solid px-6 py-6 text-center">
         <span className="absolute top-1/2 left-6 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20">
@@ -767,7 +765,7 @@ export const BayPunch = ({
 
     if (done) {
         return (
-            <div className="flex min-h-dvh flex-col bg-secondary" style={clubBrandStyle(FLO_GREEN)}>
+            <div className="flex min-h-dvh flex-col bg-secondary">
                 <FloHeader />
                 <DoneCard title="Your bay is reserved" lines={[`${SESSION.date} · ${SESSION.time}`, `${SESSION.bay} · ${SESSION.players} players`]}>
                     <div className="mt-6 rounded-xl bg-secondary p-5 text-left">
@@ -797,7 +795,7 @@ export const BayPunch = ({
     }
 
     return (
-        <div className="flex min-h-dvh flex-col bg-secondary" style={clubBrandStyle(FLO_GREEN)}>
+        <div className="flex min-h-dvh flex-col bg-secondary">
             <FloHeader />
             <main className="mx-auto w-full max-w-[1080px] flex-1 px-6 pt-10 pb-20">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
