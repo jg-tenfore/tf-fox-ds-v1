@@ -66,12 +66,12 @@ function Nov30Summary() {
                 <List
                     items={[
                         <>
-                            <B>Pay with</B> offers the membership punch card first (“Uses 1 punch now”) or a card. With the punch, $0 is due and the button
+                            <B>Pay with</B> offers the membership punch card first (“Uses 1 punch”) or a card. With the punch, $0 is due and the button
                             reads <B>Reserve with 1 punch</B>.
                         </>,
                         <>
-                            A <B>One punch per reservation</B> panel shows the punches as dots and lists upcoming bookings that already hold one, so it's clear
-                            why the count is what it is.
+                            A <B>1 punch per 60 min; longer bookings round up</B> panel shows the punches as dots and lists upcoming bookings that already hold
+                            some, so it's clear why the count is what it is. This bay is 1 hour, so it uses 1 punch.
                         </>,
                         "With no punches left, the punch option is off, the bay can be paid by card, and “Buy more punches” is offered.",
                     ]}
@@ -116,8 +116,8 @@ function Nov30Summary() {
                     items={[
                         "A punch is applied automatically at checkout. The golfer can turn it off and pay instead.",
                         "Out of punches on an activity: the golfer pays by card for the booking, with a link to buy more punches.",
-                        "Cancel a bay booked with a punch at least 24 hours before the start and the punch comes back. Later than that, or a no-show, uses it. This shows at booking and on the confirmation.",
-                        "Simulator bays: one punch covers one reservation, any length.",
+                        "The course sets the cancellation window (24 hours at FloGolf). Cancel a bay booked with a punch before it and the punch comes back. Later than that, or a no-show, uses it. This shows at booking and on the confirmation.",
+                        "Simulator bays: 1 punch per 60 min; longer bookings round up (Dec 2, WEB-1577). This bay is 1 hour, so it uses 1.",
                         "No QR codes (Dec 1): wherever a code is shown, it's the UPC barcode and the 12 digits only.",
                         'The register code is fixed per card, not one-time: "49" + the card number padded to 9 digits + the UPC check digit, shown as a UPC-A barcode and 12 digits in fours (card 4821 → 4900 0004 8216). It\'s the same formula as Crane.',
                         "Members can always pay instead of using a punch. Whenever something in the order or reservation qualifies for a punch card they have, checkout shows what's left and lets them choose; paying keeps the punches.",
@@ -129,7 +129,7 @@ function Nov30Summary() {
                 <List
                     items={[
                         "Tee times for more than one player: can the host's punch card cover guests' rounds at check-in?",
-                        "A bay paid by card while punches remain: does it get the same 24-hour refund rule as a punch? (Crane assumes yes.)",
+                        "A bay paid by card while punches remain: does it get the same refund window as a punch? (Crane assumes yes.)",
                     ]}
                 />
             </Block>

@@ -19,7 +19,7 @@ import { ActivityBookingBody, ActivitySearchBody, PunchCardChange, timeRange } f
 import { DoneCard, RegisterCode, money, punches } from "@/stories/reviews/nov-30-2026-punch-checkout";
 import { McgPage, McgShell } from "../mcg-chrome";
 import { type ActivityItem, newId, useSession } from "../session";
-import { BAY_VENUE, spendEvents, todayLabel, usePunchCards } from "./punch-cards";
+import { BAY_CANCEL_WINDOW_HOURS, BAY_VENUE, spendEvents, todayLabel, usePunchCards } from "./punch-cards";
 
 const useQuery = () => {
     const [query, setQuery] = useState<URLSearchParams | null>(null);
@@ -191,7 +191,7 @@ export const ActivityBookedScreen = () => {
                 )}
                 {!isCancelled && held && (
                     <p className="mt-6 text-sm text-tertiary">
-                        Cancel at least 24 hours ahead and {-held.change === 1 ? "your punch comes" : "your punches come"} back.
+                        Cancel at least {BAY_CANCEL_WINDOW_HOURS} hours ahead and {-held.change === 1 ? "your punch comes" : "your punches come"} back.
                     </p>
                 )}
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -223,7 +223,7 @@ export const ActivityCancelledScreen = () => {
                 lines={[
                     `${booking.title.split(" · ")[0]} · ${booking.dateLabel} · ${booking.timeLabel}`,
                     held && card
-                        ? `You cancelled ${days > 1 ? `${days} days` : "at least 24 hours"} ahead, so your ${punches(n)} ${n === 1 ? "is" : "are"} back on your ${card.name}.`
+                        ? `You cancelled ${days > 1 ? `${days} days ahead` : `before the course's ${BAY_CANCEL_WINDOW_HOURS}-hour window`}, so your ${punches(n)} ${n === 1 ? "is" : "are"} back on your ${card.name}.`
                         : `You paid ${money(booking.amount ?? 0)} by card for this booking.`,
                 ]}
             >

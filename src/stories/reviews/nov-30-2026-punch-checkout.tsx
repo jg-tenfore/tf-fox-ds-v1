@@ -26,7 +26,7 @@ import { SagamoreLogo } from "@/components/foundations/sagamore/sagamore-logo";
 import { UpcBarcode, toUpc } from "@/components/gift-cards/upc-barcode";
 import { cx } from "@/utils/cx";
 import { CartHeader, INITIAL_LINES, priceOf } from "../explorations/cart-shared";
-import { FLOGOLF_CLUB, SiteFooter } from "../explorations/tenfore-chrome";
+import { FLOGOLF_CLUB, SiteFooter, cancelWindowHours } from "../explorations/tenfore-chrome";
 import { ProfileShell } from "../profile/profile-shell";
 import { Panel } from "../profile/profile-ui";
 
@@ -784,8 +784,8 @@ export const BayPunch = ({
                     </div>
                     {usingPunch && (
                         <p className="mt-6 text-sm text-tertiary">
-                            Need to cancel? Do it at least 24 hours before {SESSION.time.split(" – ")[0]} on {SESSION.date} and the punch goes back on your
-                            membership. Later than that, or a no-show, uses the punch.
+                            {FLOGOLF_CLUB.name} lets you cancel up to {cancelWindowHours(FLOGOLF_CLUB)} hours ahead. Cancel by then and your punch comes back.
+                            Later, or a no-show, uses it.
                         </p>
                     )}
                 </DoneCard>
@@ -836,7 +836,7 @@ export const BayPunch = ({
                                             </Badge>
                                         ) : (
                                             <Badge type="pill-color" color="brand" size="sm">
-                                                Uses 1 punch now
+                                                Uses 1 punch
                                             </Badge>
                                         )}
                                     </p>
@@ -883,18 +883,18 @@ export const BayPunch = ({
                             <div className="flex items-start gap-2.5">
                                 <InfoCircle className="mt-0.5 size-5 shrink-0 text-fg-brand-primary" aria-hidden="true" />
                                 <div>
-                                    <p className="text-sm font-semibold text-primary">One punch per reservation</p>
+                                    <p className="text-sm font-semibold text-primary">1 punch per 60 min; longer bookings round up</p>
                                     <p className="mt-1 text-sm text-tertiary">
                                         {outOfPunches
                                             ? `All ${punchCard.total} punches are used or held by upcoming bookings, so this bay can't go on your membership. You can pay for it by card, or buy more punches.`
-                                            : `A punch is used as soon as you reserve, so you can only hold as many bookings as you have punches. After this one you'll have ${leftAfter} left. Cancel at least 24 hours before your start time and the punch comes back; later cancellations and no-shows use it.`}
+                                            : `This 1-hour bay uses 1 punch. It's held now and used when you check in, so you can only book as many hours as you have punches. After this one you'll have ${leftAfter} left. ${FLOGOLF_CLUB.name} lets you cancel up to ${cancelWindowHours(FLOGOLF_CLUB)} hours ahead. Cancel by then and your punch comes back. Later, or a no-show, uses it.`}
                                     </p>
                                 </div>
                             </div>
                             <PunchDots total={punchCard.total} used={usedOnCard} held={heldNow + (usingPunch ? 1 : 0)} />
                             {upcoming.length > 0 && (
                                 <div className="flex flex-col gap-2 border-t border-secondary pt-4">
-                                    <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Upcoming bookings holding a punch</p>
+                                    <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Upcoming bookings holding punches</p>
                                     {upcoming.map((r) => (
                                         <div key={`${r.date}-${r.bay}`} className="flex items-center justify-between text-sm">
                                             <span className="flex items-center gap-2 text-secondary">
@@ -949,7 +949,7 @@ export const BayPunch = ({
                             {usingPunch ? "Reserve with 1 punch" : `Reserve & pay ${money(SESSION.price)}`}
                         </Button>
                         <p className="text-center text-xs text-tertiary">
-                            {usingPunch ? "Free cancellation up to 24 hours before: the punch comes back. " : ""}Food and drinks are paid at the bay.
+                            {usingPunch ? `Cancel at least ${cancelWindowHours(FLOGOLF_CLUB)} hours ahead and your punch comes back. ` : ""}Food and drinks are paid at the bay.
                         </p>
                     </aside>
                 </div>

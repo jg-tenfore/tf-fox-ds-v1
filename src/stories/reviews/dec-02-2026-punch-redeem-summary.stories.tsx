@@ -76,7 +76,7 @@ function Dec2Summary() {
                 <List
                     items={[
                         "Pay with shows “Simulator Membership #20417 · Pick what it pays for”, the bay ticked, “Simulator Bay · 60 min each · 1 of 5 left after this”, and “90 min on a 60-min line rounds up to 2 punches”.",
-                        "“2 punches held for this booking. They're used when you check in.” and “Cancel at least 24 hours ahead and your punches come back.” The button reads Reserve with 2 punches.",
+                        "“2 punches held for this booking. They're used when you check in.” and “Cancel at least 24 hours ahead and your punches come back.” The button reads Reserve with 2 punches. The 24 is the course's cancellation window, a course setting: b3 shows a course that sets 48.",
                         "Untick it and the card on file pays $60.00, with “3 of 5 stay on the card”.",
                     ]}
                 />
@@ -84,6 +84,7 @@ function Dec2Summary() {
                     links={[
                         [`${F}activity-booking`, "90 min, 2 punches"],
                         [`${F}activity-booking-pay-instead`, "Pay instead"],
+                        [`${F}activity-booking-cancel-window`, "Course sets the cancel window"],
                     ]}
                 />
             </Block>
@@ -125,7 +126,7 @@ function Dec2Summary() {
             <Block title="Still open">
                 <List
                     items={[
-                        "Cancelling: WEB-1577 returns the punch on any golfer cancel, but Nov 30 kept the course's 24-hour rule (later cancels and no-shows use it). The screens keep the 24-hour copy for now.",
+                        "Cancelling (Justin, Dec 8): the course sets a cancellation window and we follow it. Cancel before it and the punches come back; later cancels and no-shows use them. The number always comes from the course (24 hours in these designs). WEB-1577 says any golfer cancel returns the punch, so the ticket needs updating.",
                         "Rounds on WEB-1577 pick the soonest-expiring card and come back on a golfer cancel. Rounds are still punched at check-in, so nothing changes on Fox's tee time screens.",
                     ]}
                 />
