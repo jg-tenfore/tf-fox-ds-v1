@@ -66,12 +66,12 @@ function Nov30Summary() {
                 <List
                     items={[
                         <>
-                            <B>Pay with</B> offers the membership punch card first (“Uses 1 punch now”) or a card. With the punch, $0 is due and the button
+                            <B>Pay with</B> offers the membership punch card first (“Uses 1 punch”) or a card. With the punch, $0 is due and the button
                             reads <B>Reserve with 1 punch</B>.
                         </>,
                         <>
-                            A <B>One punch per reservation</B> panel shows the punches as dots and lists upcoming bookings that already hold one, so it's clear
-                            why the count is what it is.
+                            A <B>1 punch per 60 min; longer bookings round up</B> panel shows the punches as dots and lists upcoming bookings that already hold
+                            some, so it's clear why the count is what it is. This bay is 1 hour, so it uses 1 punch.
                         </>,
                         "With no punches left, the punch option is off, the bay can be paid by card, and “Buy more punches” is offered.",
                     ]}
