@@ -81,6 +81,8 @@ const preview: Preview = {
                     "Reviews",
                     // Newest round first: list each dated round here as it's added.
                     [
+                        "Dec 2 – Redeem punch cards at checkout",
+                        ["Summary", "Flows"],
                         "Dec 1 – Punch cards on several items",
                         ["Summary", "Options"],
                         "Nov 30 – Checkout Punchcards",

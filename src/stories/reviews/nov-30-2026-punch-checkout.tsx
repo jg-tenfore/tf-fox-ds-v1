@@ -2,8 +2,10 @@ import { type ReactNode, useState } from "react";
 import {
     ArrowLeft,
     Calendar,
+    Check,
     CheckCircle,
     Clock,
+    Copy01,
     CreditCard01,
     Flag01,
     InfoCircle,
@@ -24,7 +26,7 @@ import { SagamoreLogo } from "@/components/foundations/sagamore/sagamore-logo";
 import { UpcBarcode, toUpc } from "@/components/gift-cards/upc-barcode";
 import { cx } from "@/utils/cx";
 import { CartHeader, INITIAL_LINES, priceOf } from "../explorations/cart-shared";
-import { FLOGOLF_CLUB, SiteFooter, clubBrandStyle } from "../explorations/tenfore-chrome";
+import { FLOGOLF_CLUB, SiteFooter } from "../explorations/tenfore-chrome";
 import { ProfileShell } from "../profile/profile-shell";
 import { Panel } from "../profile/profile-ui";
 
@@ -39,23 +41,23 @@ import { Panel } from "../profile/profile-ui";
  *    reservation), so a member can't hold more bookings than they have punches.
  */
 
-const BUYER = { name: "Morgan Hale", first: "Morgan", email: "morgan.hale@example.com" };
-const money = (n: number) => `$${n.toFixed(2)}`;
-const punches = (n: number) => `${n} ${n === 1 ? "punch" : "punches"}`;
+export const BUYER = { name: "Morgan Hale", first: "Morgan", email: "morgan.hale@example.com" };
+export const money = (n: number) => `$${n.toFixed(2)}`;
+export const punches = (n: number) => `${n} ${n === 1 ? "punch" : "punches"}`;
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                         */
 /* ------------------------------------------------------------------ */
 
 /** The wallet's punch card tile: orange ticket icon. */
-const PunchIcon = ({ size = "md" }: { size?: "sm" | "md" }) => (
+export const PunchIcon = ({ size = "md" }: { size?: "sm" | "md" }) => (
     <span className={cx("flex shrink-0 items-center justify-center rounded-lg bg-utility-orange-50", size === "sm" ? "size-9" : "size-11")}>
         <Ticket02 className={cx("text-utility-orange-700", size === "sm" ? "size-4" : "size-5")} aria-hidden="true" />
     </span>
 );
 
 /** "6 of 10 left" with the wallet's progress bar. */
-const PunchCount = ({ left, total }: { left: number; total: number }) => (
+export const PunchCount = ({ left, total }: { left: number; total: number }) => (
     <div className="flex flex-col gap-1.5">
         <span className="text-sm text-tertiary tabular-nums">
             {left} of {total} left
@@ -66,7 +68,7 @@ const PunchCount = ({ left, total }: { left: number; total: number }) => (
     </div>
 );
 
-const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; tone?: "credit"; strong?: boolean }) => (
+export const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; tone?: "credit"; strong?: boolean }) => (
     <div className={cx("flex justify-between gap-4", strong && "mt-1 items-baseline border-t border-secondary pt-3")}>
         <span className={strong ? "text-lg font-semibold text-primary" : "text-secondary"}>{label}</span>
         <span
@@ -82,7 +84,7 @@ const Row = ({ label, value, tone, strong }: { label: ReactNode; value: string; 
     </div>
 );
 
-const Card = ({ children, className }: { children: ReactNode; className?: string }) => (
+export const Card = ({ children, className }: { children: ReactNode; className?: string }) => (
     <section className={cx("rounded-2xl bg-primary ring-1 ring-secondary ring-inset", className)}>{children}</section>
 );
 
@@ -102,7 +104,7 @@ const SavedCard = ({ selected = true }: { selected?: boolean }) => (
 );
 
 /** Centered done card shared by the three flows. */
-const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[]; children?: ReactNode }) => (
+export const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[]; children?: ReactNode }) => (
     <main className="flex-1 px-6 pt-10 pb-20">
         <div className="mx-auto max-w-xl rounded-2xl bg-primary px-7 py-8 text-center shadow-sm ring-1 ring-secondary ring-inset">
             <div className="flex justify-center">
@@ -128,27 +130,40 @@ const DoneCard = ({ title, lines, children }: { title: string; lines: ReactNode[
  * digits + the UPC-A check digit. 12 digits, shown in fours, and as a UPC-A barcode.
  */
 export const registerCode = (cardNo: string) => toUpc(`49${cardNo.replace(/\D/g, "").padStart(9, "0")}`);
-const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
+export const inFours = (code: string) => code.match(/.{1,4}/g)!.join(" ");
 
 /**
  * What the golfer shows at the register: a UPC-A barcode and the same 12 digits to key in
  * (barcode only, no QR, Dec 1). Fixed per card (decided Nov 30), so it works printed or as
- * a screenshot.
+ * a screenshot. Stacked and centered, never side by side (Justin, Dec 8, same as Crane):
+ * the barcode, a divider, "<card> code", the digits in fours, a one-line caption, Copy.
  */
-export const RegisterCode = ({ title, note, cardNo }: { title: string; note: string; cardNo: string }) => {
+export const RegisterCode = ({ cardName, cardNo, caption }: { cardName: string; cardNo: string; caption: string }) => {
     const code = registerCode(cardNo);
+    const [copied, setCopied] = useState(false);
     return (
-        <div className="flex flex-col items-center gap-5 rounded-xl bg-primary px-5 py-6 text-center ring-1 ring-secondary ring-inset sm:flex-row sm:items-center sm:gap-6 sm:text-left">
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
-                <p className="text-md font-semibold text-primary">{title}</p>
-                <p className="text-sm text-tertiary">{note}</p>
+        <div className="flex flex-col items-center rounded-xl bg-primary px-5 pt-5 pb-4 text-center ring-1 ring-secondary ring-inset">
+            <div className="rounded-lg bg-white px-4 py-3 ring-1 ring-secondary ring-inset">
+                <UpcBarcode value={code} className="h-16 w-[220px] max-w-full" />
             </div>
-            <div className="flex shrink-0 flex-col items-center gap-2">
-                <div className="rounded-lg bg-white px-4 py-3 ring-1 ring-secondary ring-inset">
-                    <UpcBarcode value={code} className="h-16 w-[200px]" />
-                </div>
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Or key in this code</p>
-                <p className="font-mono text-display-xs font-semibold tracking-wider text-primary tabular-nums">{inFours(code)}</p>
+            <div className="mt-4 flex w-full flex-col items-center border-t border-secondary pt-4">
+                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{cardName} code</p>
+                <p className="mt-1 font-mono text-display-xs font-semibold tracking-wider whitespace-nowrap text-primary tabular-nums">{inFours(code)}</p>
+                <p className="mt-1 text-sm text-tertiary">{caption}</p>
+                <Button
+                    size="sm"
+                    color="secondary"
+                    iconLeading={copied ? Check : Copy01}
+                    className="mt-3"
+                    aria-label={copied ? "Code copied" : `Copy code ${inFours(code)}`}
+                    onClick={() => {
+                        void navigator.clipboard?.writeText(code).catch(() => {});
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 1600);
+                    }}
+                >
+                    {copied ? "Copied" : "Copy"}
+                </Button>
             </div>
         </div>
     );
@@ -344,9 +359,9 @@ export const ShopPunchCheckout = ({
                     )}
                     <div className="mt-6 text-left">
                         <RegisterCode
+                            cardName={punchCard.name}
                             cardNo="4821"
-                            title="Pick up at the Pro Shop"
-                            note={`Show this at the ${course.shortName} counter to collect your order (#SG-100533).`}
+                            caption={`Show this at the ${course.shortName} counter to collect your order (#SG-100533).`}
                         />
                     </div>
                     <Button color="link-color" size="md" iconLeading={Receipt} className="mt-5">
@@ -539,14 +554,14 @@ const SagamoreHeader = () => (
     </header>
 );
 
-const Fact = ({ label, value }: { label: string; value: string }) => (
+export const Fact = ({ label, value }: { label: string; value: string }) => (
     <div className="flex flex-1 flex-col gap-1 px-5 py-4">
         <span className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</span>
         <span className="text-sm text-secondary">{value}</span>
     </div>
 );
 
-const Detail = ({ icon: Icon, children }: { icon: typeof Calendar; children: string }) => (
+export const Detail = ({ icon: Icon, children }: { icon: typeof Calendar; children: string }) => (
     <span className="flex items-center gap-1.5 text-xs text-secondary">
         <Icon className="size-3.5 shrink-0 text-fg-quaternary" aria-hidden="true" />
         {children}
@@ -579,9 +594,9 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
                                 </div>
                             </div>
                             <RegisterCode
+                                cardName={punchCard.name}
                                 cardNo="5530"
-                                title="Check in with your punch card"
-                                note="Show this at the pro shop when you arrive. They'll punch this round instead of charging the green fee."
+                                caption="Show this at the pro shop when you arrive. They'll punch this round instead of charging the green fee."
                             />
                         </div>
                     )}
@@ -705,9 +720,7 @@ export const TeeTimePunch = ({ punchCard = { name: "10-Round Green Fee Card", le
 /* 3 · Simulator bay: punch on reservation                             */
 /* ------------------------------------------------------------------ */
 
-const FLO_GREEN = FLOGOLF_CLUB.navColor ?? "#143620";
-
-const FloHeader = () => (
+export const FloHeader = () => (
     <header className="relative flex flex-col items-center gap-2 bg-primary-solid px-6 py-6 text-center">
         <span className="absolute top-1/2 left-6 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20">
             <ArrowLeft className="size-5" aria-hidden="true" />
@@ -752,7 +765,7 @@ export const BayPunch = ({
 
     if (done) {
         return (
-            <div className="flex min-h-dvh flex-col bg-secondary" style={clubBrandStyle(FLO_GREEN)}>
+            <div className="flex min-h-dvh flex-col bg-secondary">
                 <FloHeader />
                 <DoneCard title="Your bay is reserved" lines={[`${SESSION.date} · ${SESSION.time}`, `${SESSION.bay} · ${SESSION.players} players`]}>
                     <div className="mt-6 rounded-xl bg-secondary p-5 text-left">
@@ -782,7 +795,7 @@ export const BayPunch = ({
     }
 
     return (
-        <div className="flex min-h-dvh flex-col bg-secondary" style={clubBrandStyle(FLO_GREEN)}>
+        <div className="flex min-h-dvh flex-col bg-secondary">
             <FloHeader />
             <main className="mx-auto w-full max-w-[1080px] flex-1 px-6 pt-10 pb-20">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -1094,7 +1107,7 @@ export const PunchCardProfile = ({ initialCard = "range" }: { initialCard?: stri
 
                 <Panel title="Use at the register">
                     <div className="py-5">
-                        <RegisterCode cardNo={card.cardNo} title="Scan or key in at the register" note={card.use} />
+                        <RegisterCode cardName={card.name} cardNo={card.cardNo} caption={card.use} />
                     </div>
                 </Panel>
 

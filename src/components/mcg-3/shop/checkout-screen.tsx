@@ -12,9 +12,8 @@
  * account page can read, and `writeOrder()` stashes the receipt for the confirmation
  * screen. Then the router pushes to `/cart/confirmation`.
  */
-
-import { useState } from "react";
-import { ArrowLeft, Check, Clock, CreditCard01, Lock01, Mail01, Phone, ShoppingBag03 } from "@untitledui/icons";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Check, CheckCircle, Clock, CreditCard01, Lock01, Mail01, Phone, ShoppingBag03 } from "@untitledui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/base/badges/badges";
@@ -25,10 +24,13 @@ import { RadioButtonBase } from "@/components/base/radio-buttons/radio-buttons";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { mcgCourses } from "@/components/foundations/mcg/mcg-assets";
 import { McgPage, McgShell } from "@/components/mcg-3/mcg-chrome";
+import { cartMultiBuySavings } from "@/components/mcg-3/registration-rules";
 import { type ActivityItem, type CartLine, DEMO_USER, newId, useSession } from "@/components/mcg-3/session";
 import { PICKUP_HOURS, PICKUP_READY, money } from "@/components/mcg-3/shop-catalog";
+import { type Choice, PayWithPunchCards, redeem } from "@/stories/reviews/dec-02-2026-punch-redeem";
+import { punches } from "@/stories/reviews/nov-30-2026-punch-checkout";
 import { cx } from "@/utils/cx";
-import { cartMultiBuySavings } from "@/components/mcg-3/registration-rules";
+import { itemOf, spendEvents, usePunchCards } from "../punch-cards/punch-cards";
 import { SAVED_CARDS, type ShopOrder, countOf, nextOrderNumber, subtotalOf, taxOn, writeOrder } from "./order";
 import { MicroLabel, Panel, SummaryRow } from "./shop-ui";
 
@@ -87,11 +89,21 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
     const [textMe, setTextMe] = useState(true);
     const [isPaying, setIsPaying] = useState(false);
 
+    // Punch cards (Dec 2): covered lines start checked; unchecking one pays for it by card.
+    const { cards } = usePunchCards();
+    const [choice, setChoice] = useState<Choice>({});
+    const punchRows = useMemo(() => redeem(lines.map(itemOf), cards, choice), [lines, cards, choice]);
+    const hasPunchCards = punchRows.some((r) => r.card || r.short);
+    const punchCredit = punchRows.reduce((sum, r) => sum + r.credit, 0);
+    const punchesUsed = punchRows.reduce((n, r) => n + r.punches, 0);
+    const rowFor = (id: string) => punchRows.find((r) => r.item.id === id);
+
     const count = countOf(lines);
     const subtotal = subtotalOf(lines);
     const discount = cartMultiBuySavings(lines);
-    const tax = taxOn(subtotal - discount);
-    const total = subtotal - discount + tax;
+    const tax = taxOn(subtotal - discount - punchCredit);
+    const total = subtotal - discount - punchCredit + tax;
+    const isFree = total < 0.005;
 
     const course = mcgCourses.find((c) => c.slug === courseSlug) ?? mcgCourses[0];
     const card = SAVED_CARDS.find((c) => c.id === cardId) ?? SAVED_CARDS[0];
@@ -111,10 +123,13 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
             lines,
             subtotal,
             discount,
+            punchCredit: punchCredit > 0 ? punchCredit : undefined,
+            punches: punchesUsed > 0 ? punchesUsed : undefined,
             tax,
             total,
         };
         writeOrder(order);
+        session.addPunchEvents(spendEvents(punchRows, { kind: "used", where: "Online order", ref: `#${order.number}` }));
 
         const activity: ActivityItem = {
             id: newId("purchase"),
@@ -261,44 +276,67 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
                             }
                         >
                             <div className="flex flex-col gap-3 px-5 py-5">
-                                {SAVED_CARDS.map((option) => {
-                                    const isActive = option.id === cardId;
-                                    return (
-                                        <button
-                                            key={option.id}
-                                            type="button"
-                                            onClick={() => setCardId(option.id)}
-                                            aria-pressed={isActive}
-                                            className={cx(
-                                                "flex items-center gap-3 rounded-xl px-4 py-3.5 text-left transition duration-100 ease-linear ring-inset",
-                                                isActive ? "bg-brand-secondary ring-2 ring-brand" : "bg-primary ring-1 ring-secondary hover:bg-primary_hover",
-                                            )}
-                                        >
-                                            <RadioButtonBase size="md" isSelected={isActive} />
-                                            <img src={option.logo} alt="" className="h-6 w-auto shrink-0" />
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block text-sm font-semibold text-primary">
-                                                    {option.brand} ···· {option.last4}
+                                {hasPunchCards && (
+                                    <>
+                                        <PayWithPunchCards rows={punchRows} onChange={(id, n) => setChoice((c) => ({ ...c, [id]: n }))} />
+                                        {isFree ? (
+                                            <div className="flex items-start gap-3 rounded-xl bg-success-primary px-4 py-3.5">
+                                                <CheckCircle className="mt-0.5 size-5 shrink-0 text-fg-success-primary" aria-hidden="true" />
+                                                <div>
+                                                    <p className="text-sm font-semibold text-primary">Nothing to pay</p>
+                                                    <p className="text-sm text-tertiary">Your punch card covers this order.</p>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-tertiary">Your card pays {money(total)}.</p>
+                                        )}
+                                    </>
+                                )}
+                                {!isFree &&
+                                    SAVED_CARDS.map((option) => {
+                                        const isActive = option.id === cardId;
+                                        return (
+                                            <button
+                                                key={option.id}
+                                                type="button"
+                                                onClick={() => setCardId(option.id)}
+                                                aria-pressed={isActive}
+                                                className={cx(
+                                                    "flex items-center gap-3 rounded-xl px-4 py-3.5 text-left transition duration-100 ease-linear ring-inset",
+                                                    isActive
+                                                        ? "bg-brand-secondary ring-2 ring-brand"
+                                                        : "bg-primary ring-1 ring-secondary hover:bg-primary_hover",
+                                                )}
+                                            >
+                                                <RadioButtonBase size="md" isSelected={isActive} />
+                                                <img src={option.logo} alt="" className="h-6 w-auto shrink-0" />
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block text-sm font-semibold text-primary">
+                                                        {option.brand} ···· {option.last4}
+                                                    </span>
+                                                    <span className="block text-xs text-tertiary tabular-nums">Expires {option.exp}</span>
                                                 </span>
-                                                <span className="block text-xs text-tertiary tabular-nums">Expires {option.exp}</span>
-                                            </span>
-                                            {option.isDefault && (
-                                                <Badge color="gray" size="sm" type="modern">
-                                                    Default
-                                                </Badge>
-                                            )}
+                                                {option.isDefault && (
+                                                    <Badge color="gray" size="sm" type="modern">
+                                                        Default
+                                                    </Badge>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                {!isFree && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="flex items-center gap-2 self-start text-sm font-semibold text-brand-secondary transition duration-100 ease-linear hover:underline"
+                                        >
+                                            <CreditCard01 className="size-4" aria-hidden="true" /> Use a different card
                                         </button>
-                                    );
-                                })}
-                                <button
-                                    type="button"
-                                    className="flex items-center gap-2 self-start text-sm font-semibold text-brand-secondary transition duration-100 ease-linear hover:underline"
-                                >
-                                    <CreditCard01 className="size-4" aria-hidden="true" /> Use a different card
-                                </button>
-                                <p className="text-xs text-tertiary">
-                                    You can also pay at the counter when you collect — call the shop and we'll switch the order over.
-                                </p>
+                                        <p className="text-xs text-tertiary">
+                                            You can also pay at the counter when you collect — call the shop and we'll switch the order over.
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         </Panel>
                     </div>
@@ -335,8 +373,18 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate text-sm font-medium text-primary">{line.name}</p>
                                             {line.detail && <p className="truncate text-xs text-tertiary">{line.detail}</p>}
+                                            {(rowFor(line.id)?.units ?? 0) > 0 && (
+                                                <p className="text-xs font-medium text-success-primary">Punch card · {punches(rowFor(line.id)!.punches)}</p>
+                                            )}
                                         </div>
-                                        <span className="shrink-0 text-sm font-semibold text-primary tabular-nums">{money(line.unitPrice * line.qty)}</span>
+                                        <div className="flex shrink-0 flex-col items-end">
+                                            {(rowFor(line.id)?.credit ?? 0) > 0 && (
+                                                <span className="text-xs text-tertiary tabular-nums line-through">{money(line.unitPrice * line.qty)}</span>
+                                            )}
+                                            <span className="text-sm font-semibold text-primary tabular-nums">
+                                                {money(line.unitPrice * line.qty - (rowFor(line.id)?.credit ?? 0))}
+                                            </span>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -344,6 +392,9 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
                             <div className="flex flex-col gap-2.5 px-5 py-4 text-sm">
                                 <SummaryRow label={`Subtotal · ${count} ${count === 1 ? "item" : "items"}`} value={money(subtotal)} />
                                 {discount > 0 && <SummaryRow label="Registration discount" value={`−${money(discount)}`} tone="credit" />}
+                                {punchCredit > 0 && (
+                                    <SummaryRow label={`Punch card · ${punches(punchesUsed)}`} value={`−${money(punchCredit)}`} tone="credit" />
+                                )}
                                 <SummaryRow label="Counter pickup" value="Free" tone="credit" />
                                 <SummaryRow label="Maryland sales tax (6%)" value={money(tax)} />
                                 <SummaryRow label="Total" value={money(total)} tone="total" />
@@ -366,16 +417,18 @@ export const CheckoutScreen = ({ lines: fixture }: CheckoutScreenProps) => {
                         <Button
                             color="primary"
                             size="xl"
-                            iconLeading={ShoppingBag03}
+                            iconLeading={isFree ? CheckCircle : ShoppingBag03}
                             className="w-full"
                             isLoading={isPaying}
                             showTextWhileLoading
                             onClick={pay}
                         >
-                            Pay {money(total)}
+                            {isFree ? "Complete order" : `Pay ${money(total)}`}
                         </Button>
                         <p className="text-center text-xs text-tertiary">
-                            Bring photo ID to the counter. Orders are held 14 days, then refunded to the card above.
+                            {isFree
+                                ? "Bring photo ID to the counter. Orders are held 14 days."
+                                : "Bring photo ID to the counter. Orders are held 14 days, then refunded to the card above."}
                         </p>
                     </aside>
                 </div>

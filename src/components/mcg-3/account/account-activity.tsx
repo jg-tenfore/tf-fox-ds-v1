@@ -26,6 +26,7 @@ const FILTERS: { id: Filter; label: string }[] = [
     { id: "tee-time", label: "Tee times" },
     { id: "lesson", label: "Lessons" },
     { id: "clinic", label: "Clinics" },
+    { id: "bay", label: "Bays" },
     { id: "event", label: "Events" },
     { id: "purchase", label: "Purchases" },
     { id: "dining", label: "Dining" },

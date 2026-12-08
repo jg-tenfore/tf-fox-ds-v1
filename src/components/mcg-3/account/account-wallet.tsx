@@ -18,6 +18,7 @@ import { CreditCardPanel } from "@/components/instruction-3/instruction-ui";
 import { CreditCard } from "@/components/shared-assets/credit-card/credit-card";
 import { cx } from "@/utils/cx";
 import { McgShell } from "../mcg-chrome";
+import { PunchWalletPanel } from "../punch-cards/punch-wallet-panel";
 import { type LessonCredit, type SessionUser, useSession } from "../session";
 import { AccountShell } from "./account-shell";
 import {
@@ -60,7 +61,7 @@ export const AccountWalletScreen = ({ userOverride, creditsOverride }: AccountWa
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                         <h2 className="text-display-sm font-semibold text-primary">Wallet</h2>
-                        <p className="mt-1.5 text-md text-tertiary">Lesson credits, gift-card balance, saved cards and your county resident ID.</p>
+                        <p className="mt-1.5 text-md text-tertiary">Punch cards, lesson credits, gift-card balance, saved cards and your county resident ID.</p>
                     </div>
                     <Button href="/shop" size="md" color="secondary" iconLeading={Gift01}>
                         Buy a gift card
@@ -95,6 +96,8 @@ export const AccountWalletScreen = ({ userOverride, creditsOverride }: AccountWa
                         </Button>
                     </div>
                 </div>
+
+                <PunchWalletPanel />
 
                 <Panel
                     title="Lesson credits"

@@ -10,7 +10,6 @@
  * The order comes from the stash the checkout wrote. A cold load falls back to the demo
  * receipt so the screen is never empty in Storybook or on a shared link.
  */
-
 import { useEffect, useState } from "react";
 import { CheckCircle, Clock, LifeBuoy01, MarkerPin01, Phone, Printer, RefreshCcw01, ShoppingBag03, User01 } from "@untitledui/icons";
 import confetti from "canvas-confetti";
@@ -163,6 +162,13 @@ export const ConfirmationScreen = ({ order: fixture }: ConfirmationScreenProps) 
                         <div className="mt-4 flex flex-col divide-y divide-secondary border-y border-secondary text-sm">
                             <PayRow label={`Subtotal · ${count} ${count === 1 ? "item" : "items"}`} value={money(order.subtotal)} />
                             {order.discount ? <PayRow label="Registration discount" value={`−${money(order.discount)}`} tone="credit" /> : null}
+                            {order.punchCredit ? (
+                                <PayRow
+                                    label={`Punch card · ${order.punches} ${order.punches === 1 ? "punch" : "punches"}`}
+                                    value={`−${money(order.punchCredit)}`}
+                                    tone="credit"
+                                />
+                            ) : null}
                             <PayRow label="Counter pickup" value="Free" tone="credit" />
                             <PayRow label="Maryland sales tax (6%)" value={money(order.tax)} />
                         </div>
@@ -170,13 +176,15 @@ export const ConfirmationScreen = ({ order: fixture }: ConfirmationScreenProps) 
                             <span className="text-base font-semibold text-primary">Total charged</span>
                             <span className="text-base font-semibold text-primary tabular-nums">{money(order.total)}</span>
                         </div>
-                        <div className="mt-2 flex items-center justify-between">
-                            <span className="flex items-center gap-2.5 text-sm text-secondary">
-                                <img src={order.card.logo} alt={order.card.brand} className="h-6 w-auto" />
-                                {order.card.brand} ···· {order.card.last4}
-                            </span>
-                            <span className="text-sm text-secondary tabular-nums">{money(order.total)}</span>
-                        </div>
+                        {order.total > 0 && (
+                            <div className="mt-2 flex items-center justify-between">
+                                <span className="flex items-center gap-2.5 text-sm text-secondary">
+                                    <img src={order.card.logo} alt={order.card.brand} className="h-6 w-auto" />
+                                    {order.card.brand} ···· {order.card.last4}
+                                </span>
+                                <span className="text-sm text-secondary tabular-nums">{money(order.total)}</span>
+                            </div>
+                        )}
                         <p className="mt-4 text-xs text-tertiary">Paid online on {order.placedLabel}.</p>
                         <Button color="secondary" size="lg" iconLeading={Printer} className="mt-6 w-full">
                             Print this receipt
